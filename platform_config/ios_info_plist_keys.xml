@@ -1,6 +1,6 @@
 <!--
-  Add these keys inside the root <dict> of ios/Runner/Info.plist
-  after running `flutter create . --org com.ducat.wallet --project-name ducat_wallet`
+  Add these keys inside the root dict of ios/Runner/Info.plist
+  after running flutter create.
 -->
 <key>CFBundleDisplayName</key>
 <string>Ducat Wallet</string>

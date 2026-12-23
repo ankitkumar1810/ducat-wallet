@@ -1,7 +1,7 @@
 <!--
   Apply these permissions and attributes to:
   android/app/src/main/AndroidManifest.xml
-  after running `flutter create . --org com.ducat.wallet --project-name ducat_wallet`
+  after running flutter create.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Camera permission to scan ID Card / Aadhaar / PAN / Driving License -->
