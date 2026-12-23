@@ -173,7 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 subtitle: const Text('App band hone par dubara PIN maangega'),
                 value: _autoLock,
-                activeColor: AppTheme.primary,
+                activeThumbColor: AppTheme.primary,
                 onChanged: (bool value) {
                   setState(() => _autoLock = value);
                   widget.onAutoLockChanged(value);

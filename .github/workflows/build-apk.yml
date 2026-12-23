@@ -27,7 +27,9 @@ jobs:
           cache: true
 
       - name: Generate Android runner files
-        run: flutter create . --org com.ducat.wallet --project-name ducat_wallet
+        run: |
+          flutter create --platforms=android --org com.ducat.wallet --project-name ducat_wallet .
+          rm -f test/widget_test.dart
 
       - name: Apply Ducat Wallet AndroidManifest.xml
         run: cp platform_config/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
