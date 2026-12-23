@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <title>Ducat Wallet — Interactive Preview</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="stage-badge">
+      <span class="dot"></span>
+      Ducat Wallet • Live Interactive Preview (matches Flutter Android &amp; iOS app)
+    </div>
+
+    <div class="phone-shell" id="app-root">
+      <!-- Top status strip (decorative on desktop) -->
+      <div class="phone-notch">
+        <span>9:41</span>
+        <div class="pill"></div>
+        <span>100%</span>
+      </div>
+
+      <!-- SCREEN: Loading -->
+      <section class="screen active" id="screen-loading">
+        <div class="splash-wrap">
+          <div class="splash-icon">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+            </svg>
+          </div>
+          <h1>Ducat Wallet</h1>
+          <div class="spinner"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN: PIN (Setup / Confirm / Unlock / Change) -->
+      <section class="screen" id="screen-pin">
+        <div class="topbar" id="pin-topbar" style="display:none;">
+          <button class="icon-btn" id="pin-back-btn" aria-label="Back">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="topbar-title">Change PIN</span>
+          <span style="width:36px;"></span>
+        </div>
+
+        <div class="pin-content">
+          <div class="pin-header">
+            <div class="pin-lock-badge">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <h2 id="pin-title">Create Your 6-Digit PIN</h2>
+            <p id="pin-subtitle">Student documents protect karne ke liye 6-digit PIN banayein</p>
+
+            <div class="pin-dots" id="pin-dots" aria-label="PIN progress">
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+            </div>
+            <div class="pin-error" id="pin-error" role="alert"></div>
+          </div>
+
+          <div class="keypad-wrap">
+            <div class="keypad">
+              <button class="key-btn" data-digit="1">1</button>
+              <button class="key-btn" data-digit="2">2</button>
+              <button class="key-btn" data-digit="3">3</button>
+              <button class="key-btn" data-digit="4">4</button>
+              <button class="key-btn" data-digit="5">5</button>
+              <button class="key-btn" data-digit="6">6</button>
+              <button class="key-btn" data-digit="7">7</button>
+              <button class="key-btn" data-digit="8">8</button>
+              <button class="key-btn" data-digit="9">9</button>
+              <span class="key-spacer"></span>
+              <button class="key-btn" data-digit="0">0</button>
+              <button class="key-btn key-icon" id="pin-backspace" aria-label="Backspace">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                  <line x1="18" y1="9" x2="12" y2="15"/>
+                  <line x1="12" y1="9" x2="18" y2="15"/>
+                </svg>
+              </button>
+            </div>
+            <button class="link-btn" id="pin-forgot-btn" style="display:none;">Forgot PIN? Reset Wallet</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: Home Dashboard -->
+      <section class="screen" id="screen-home">
+        <div class="topbar">
+          <div class="brand-row">
+            <div class="brand-icon">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+              </svg>
+            </div>
+            <span class="brand-title">Ducat Wallet</span>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-btn" id="btn-lock-now" title="Lock Wallet" aria-label="Lock Wallet">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </button>
+            <button class="icon-btn" id="btn-open-settings" title="Settings" aria-label="Settings">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="scroll-body">
+          <!-- Storage Quota Card -->
+          <div class="quota-card">
+            <div class="quota-top">
+              <div class="quota-shield">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </div>
+              <div class="quota-title-wrap">
+                <div class="quota-title">Local Private Vault</div>
+                <div class="quota-sub">100% offline • Stored inside app</div>
+              </div>
+              <span class="quota-pill" id="quota-pill">10 Left</span>
+            </div>
+            <div class="quota-stats">
+              <div class="quota-count">
+                <span class="big" id="quota-file-count">0</span>
+                <span class="denom">/ 10 files</span>
+              </div>
+              <div class="quota-size">
+                <div class="size-val" id="quota-size-used">0 B</div>
+                <div class="size-limit">Max 50 MB / file</div>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="quota-progress" style="width:0%"></div>
+            </div>
+          </div>
+
+          <h3 class="section-heading">Quick Add Documents</h3>
+          <div class="quick-grid" id="quick-grid"></div>
+
+          <div class="saved-header">
+            <h3 class="section-heading" style="margin:0;">Saved Documents</h3>
+            <span class="shown-count" id="shown-count">0 shown</span>
+          </div>
+
+          <div class="filter-row" id="filter-row"></div>
+          <div id="documents-container"></div>
+        </div>
+
+        <button class="fab" id="fab-add">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span id="fab-label">Add Document</span>
+        </button>
+      </section>
+
+      <!-- SCREEN: Document Viewer -->
+      <section class="screen viewer-screen" id="screen-viewer">
+        <div class="viewer-topbar">
+          <button class="icon-btn light" id="viewer-back-btn" aria-label="Back">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="viewer-title" id="viewer-title">Document</span>
+          <div class="topbar-actions">
+            <button class="icon-btn light" id="viewer-rename-btn" title="Rename" aria-label="Rename">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+            <button class="icon-btn light" id="viewer-share-btn" title="Download / Share" aria-label="Download or Share">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
+            <button class="icon-btn light" id="viewer-delete-btn" title="Delete" aria-label="Delete">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="viewer-body" id="viewer-body"></div>
+
+        <div class="viewer-zoom-bar" id="viewer-zoom-bar" style="display:none;">
+          <button id="zoom-out">−</button>
+          <span id="zoom-level">100%</span>
+          <button id="zoom-in">+</button>
+          <button id="zoom-reset">Reset</button>
+        </div>
+
+        <div class="viewer-footer">
+          <span class="viewer-cat-pill" id="viewer-cat-pill">ID Card</span>
+          <span id="viewer-meta">PNG • 0 KB</span>
+          <span class="viewer-date" id="viewer-date"></span>
+        </div>
+      </section>
+
+      <!-- SCREEN: Settings -->
+      <section class="screen" id="screen-settings">
+        <div class="topbar">
+          <button class="icon-btn" id="settings-back-btn" aria-label="Back">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="topbar-title">Settings</span>
+          <span style="width:36px;"></span>
+        </div>
+
+        <div class="scroll-body settings-body">
+          <div class="settings-section-label">SECURITY</div>
+          <div class="settings-card">
+            <button class="settings-row" id="set-change-pin">
+              <span class="row-icon indigo">#</span>
+              <span class="row-text">
+                <strong>Change 6-Digit PIN</strong>
+                <small>Purana PIN verify karke naya PIN set karein</small>
+              </span>
+              <span class="chevron">›</span>
+            </button>
+            <div class="divider"></div>
+            <label class="settings-row toggle-row">
+              <span class="row-icon teal">⏱</span>
+              <span class="row-text">
+                <strong>Auto-Lock on Background</strong>
+                <small>Tab/app minimize hone par dubara PIN maangega</small>
+              </span>
+              <input type="checkbox" id="set-autolock" checked />
+              <span class="toggle-ui"></span>
+            </label>
+          </div>
+
+          <div class="settings-section-label">LOCAL STORAGE (FREE PLAN)</div>
+          <div class="settings-card">
+            <div class="settings-row static">
+              <span class="row-icon indigo">📁</span>
+              <span class="row-text"><strong>Files Stored</strong></span>
+              <span class="row-value primary" id="set-file-count">0 / 10</span>
+            </div>
+            <div class="divider"></div>
+            <div class="settings-row static">
+              <span class="row-icon teal">💾</span>
+              <span class="row-text"><strong>Space Used Inside App</strong></span>
+              <span class="row-value" id="set-space-used">0 B</span>
+            </div>
+            <div class="divider"></div>
+            <div class="settings-row static">
+              <span class="row-icon slate">⬆</span>
+              <span class="row-text"><strong>Max File Size</strong></span>
+              <span class="row-value muted">50 MB / file</span>
+            </div>
+          </div>
+
+          <div class="settings-section-label">PRIVACY &amp; DATA</div>
+          <div class="settings-card">
+            <div class="settings-row static">
+              <span class="row-icon teal">🔒</span>
+              <span class="row-text">
+                <strong>100% Offline &amp; Free</strong>
+                <small>Koi cloud server ya paid plan nahi. Preview data aapke browser ke IndexedDB mein store hota hai.</small>
+              </span>
+            </div>
+            <div class="divider"></div>
+            <button class="settings-row" id="set-clear-docs">
+              <span class="row-icon amber">🗑</span>
+              <span class="row-text">
+                <strong>Clear All Documents</strong>
+                <small>PIN rakhte hue sabhi files delete karein</small>
+              </span>
+            </button>
+            <div class="divider"></div>
+            <button class="settings-row" id="set-reset-wallet">
+              <span class="row-icon red">↺</span>
+              <span class="row-text">
+                <strong style="color:#DC2626">Reset Full Wallet</strong>
+                <small>PIN aur sabhi saved documents delete karein</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="settings-version">Ducat Wallet v1.0.0 • Android &amp; iOS</div>
+        </div>
+      </section>
+
+      <!-- MODAL: Add Document Bottom Sheet -->
+      <div class="sheet-backdrop" id="add-sheet-backdrop">
+        <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head">
+            <h3 id="sheet-title">Add Document</h3>
+            <span class="sheet-limit-pill" id="sheet-limit-pill">0/10 • Max 50 MB</span>
+          </div>
+
+          <label class="field-label">Document Type</label>
+          <div class="chip-wrap" id="sheet-category-chips"></div>
+
+          <label class="field-label" for="sheet-title-input">Document Title</label>
+          <input type="text" id="sheet-title-input" class="text-input" maxlength="50" placeholder="e.g. Student ID Card, Aadhaar Front" />
+
+          <label class="field-label">Choose Image or PDF</label>
+          <div class="source-grid">
+            <label class="source-tile" for="input-camera">
+              <span class="src-icon" style="color:#1E3A8A;">📷</span>
+              <span>Camera</span>
+              <input type="file" id="input-camera" accept="image/*" capture="environment" hidden />
+            </label>
+            <label class="source-tile" for="input-gallery">
+              <span class="src-icon" style="color:#0D9488;">🖼️</span>
+              <span>Gallery</span>
+              <input type="file" id="input-gallery" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*" hidden />
+            </label>
+            <label class="source-tile" for="input-pdf">
+              <span class="src-icon" style="color:#7C3AED;">📄</span>
+              <span>PDF / File</span>
+              <input type="file" id="input-pdf" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif" hidden />
+            </label>
+          </div>
+
+          <div class="sample-row">
+            <button type="button" class="sample-link" id="btn-use-sample">Use Sample Student Card Image (for quick test)</button>
+            <button type="button" class="sample-link" id="btn-use-sample-pdf">Use Sample PDF</button>
+          </div>
+
+          <div class="picked-preview" id="picked-preview" style="display:none;">
+            <span class="picked-icon" id="picked-icon">📄</span>
+            <div class="picked-info">
+              <div class="picked-name" id="picked-name"></div>
+              <div class="picked-size" id="picked-size"></div>
+            </div>
+            <span class="picked-status" id="picked-status">✓</span>
+          </div>
+
+          <div class="sheet-error" id="sheet-error" style="display:none;"></div>
+
+          <button class="primary-btn" id="btn-save-doc" disabled>Save to Wallet</button>
+        </div>
+      </div>
+
+      <!-- MODAL: Confirm / Rename Dialog -->
+      <div class="dialog-backdrop" id="dialog-backdrop">
+        <div class="dialog-card">
+          <h4 id="dialog-title">Confirm</h4>
+          <p id="dialog-message"></p>
+          <input type="text" id="dialog-input" class="text-input" maxlength="50" style="display:none;" />
+          <div class="dialog-actions">
+            <button class="dialog-btn cancel" id="dialog-cancel">Cancel</button>
+            <button class="dialog-btn confirm" id="dialog-confirm">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast / Snackbar -->
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
