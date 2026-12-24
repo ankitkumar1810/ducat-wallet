@@ -3,11 +3,19 @@ class WalletConstants {
 
   static const String appName = 'Ducat Wallet';
   static const String appTagline = 'Student Document Vault';
+  static const String developerCredit = 'Developed by Ankit';
 
   /// Strict free local storage limits.
   static const int maxFiles = 10;
+  static const int upgradedMaxFiles = 20;
   static const int maxFileSizeBytes = 50 * 1024 * 1024; // 50 MB exact
   static const int maxFileSizeMb = 50;
+
+  /// YouTube subscription upgrade details.
+  static const String youtubeChannelName = 'Bhagavad Gita (@SrimadGita)';
+  static const String youtubeChannelUrl =
+      'https://www.youtube.com/@SrimadGita/videos';
+  static const String verificationEmail = 'krishnavani.geeta@gmail.com';
 
   /// Security settings.
   static const int pinLength = 6;

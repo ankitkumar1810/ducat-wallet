@@ -95,13 +95,14 @@ class DocumentStorageService {
     required String originalFileName,
     required String title,
     required DocumentCategory category,
+    int maxFiles = WalletConstants.maxFiles,
   }) async {
     await _ensureInitialized();
 
     final List<WalletDocument> existing = await loadDocuments();
-    if (existing.length >= WalletConstants.maxFiles) {
-      throw const WalletStorageException(
-        'Maximum limit reached (${WalletConstants.maxFiles} files). '
+    if (existing.length >= maxFiles) {
+      throw WalletStorageException(
+        'Maximum limit reached ($maxFiles files). '
         'Pehle koi purani file delete karein.',
       );
     }

@@ -15,12 +15,14 @@ class AddDocumentSheet extends StatefulWidget {
     super.key,
     required this.storageService,
     required this.currentFileCount,
+    this.maxFiles = WalletConstants.maxFiles,
     this.initialCategory,
     this.onExternalPickerChanged,
   });
 
   final DocumentStorageService storageService;
   final int currentFileCount;
+  final int maxFiles;
   final DocumentCategory? initialCategory;
 
   /// Called with `true` before opening camera/gallery/file picker and `false`
@@ -175,9 +177,9 @@ class _AddDocumentSheetState extends State<AddDocumentSheet> {
   }
 
   Future<void> _save() async {
-    if (widget.currentFileCount >= WalletConstants.maxFiles) {
+    if (widget.currentFileCount >= widget.maxFiles) {
       _setError(
-        'Maximum ${WalletConstants.maxFiles} files limit poori ho gayi hai.',
+        'Maximum ${widget.maxFiles} files limit poori ho gayi hai.',
       );
       return;
     }
@@ -196,6 +198,7 @@ class _AddDocumentSheetState extends State<AddDocumentSheet> {
         originalFileName: _pickedName!,
         title: _titleController.text,
         category: _selectedCategory,
+        maxFiles: widget.maxFiles,
       );
       if (!mounted) {
         return;
@@ -226,7 +229,7 @@ class _AddDocumentSheetState extends State<AddDocumentSheet> {
     final bool canSave = !_saving &&
         _pickedPath != null &&
         _validationError == null &&
-        widget.currentFileCount < WalletConstants.maxFiles;
+        widget.currentFileCount < widget.maxFiles;
 
     return Container(
       decoration: const BoxDecoration(
@@ -274,7 +277,7 @@ class _AddDocumentSheetState extends State<AddDocumentSheet> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '${widget.currentFileCount}/${WalletConstants.maxFiles} • Max ${WalletConstants.maxFileSizeMb} MB',
+                      '${widget.currentFileCount}/${widget.maxFiles} • Max ${WalletConstants.maxFileSizeMb} MB',
                       style: const TextStyle(
                         color: AppTheme.primary,
                         fontSize: 11.5,

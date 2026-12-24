@@ -7,6 +7,7 @@ import 'screens/home_screen.dart';
 import 'screens/pin_screen.dart';
 import 'services/document_storage_service.dart';
 import 'services/pin_service.dart';
+import 'services/upgrade_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +36,7 @@ class _DucatWalletAppState extends State<DucatWalletApp>
     with WidgetsBindingObserver {
   final PinService _pinService = PinService();
   final DocumentStorageService _storageService = DocumentStorageService();
+  final UpgradeService _upgradeService = UpgradeService();
 
   _AuthState _authState = _AuthState.loading;
   bool _autoLockEnabled = true;
@@ -164,6 +166,7 @@ class _DucatWalletAppState extends State<DucatWalletApp>
         return HomeScreen(
           storageService: _storageService,
           pinService: _pinService,
+          upgradeService: _upgradeService,
           autoLockEnabled: _autoLockEnabled,
           onAutoLockChanged: _handleAutoLockChanged,
           onExternalFlowChanged: _handleExternalFlowChanged,

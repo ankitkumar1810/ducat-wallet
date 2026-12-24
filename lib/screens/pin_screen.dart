@@ -492,8 +492,18 @@ class _PinScreenState extends State<PinScreen>
                                 ),
                               ),
                             ),
+                            const SizedBox(height: 4),
                           ] else
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 16),
+                          const Text(
+                            WalletConstants.developerCredit,
+                            style: TextStyle(
+                              color: Color(0xFF94A3B8),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
                         ],
                       ),
                     ],

@@ -4,27 +4,37 @@ import '../core/constants.dart';
 import '../core/theme.dart';
 import '../services/document_storage_service.dart';
 import '../services/pin_service.dart';
+import '../services/upgrade_service.dart';
 import 'pin_screen.dart';
+import 'upgrade_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
     required this.pinService,
     required this.storageService,
+    required this.upgradeService,
     required this.fileCount,
+    required this.maxFiles,
     required this.totalBytes,
     required this.autoLockEnabled,
     required this.onAutoLockChanged,
+    required this.onExternalFlowChanged,
+    required this.onUpgraded,
     required this.onAllDocumentsCleared,
     required this.onResetWallet,
   });
 
   final PinService pinService;
   final DocumentStorageService storageService;
+  final UpgradeService upgradeService;
   final int fileCount;
+  final int maxFiles;
   final int totalBytes;
   final bool autoLockEnabled;
   final ValueChanged<bool> onAutoLockChanged;
+  final ValueChanged<bool> onExternalFlowChanged;
+  final VoidCallback onUpgraded;
   final VoidCallback onAllDocumentsCleared;
   final Future<void> Function() onResetWallet;
 
@@ -34,11 +44,28 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late bool _autoLock;
+  late int _maxFiles;
 
   @override
   void initState() {
     super.initState();
     _autoLock = widget.autoLockEnabled;
+    _maxFiles = widget.maxFiles;
+  }
+
+  void _openUpgradeScreen() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => UpgradeScreen(
+          upgradeService: widget.upgradeService,
+          onExternalFlowChanged: widget.onExternalFlowChanged,
+          onUpgraded: () {
+            setState(() => _maxFiles = WalletConstants.upgradedMaxFiles);
+            widget.onUpgraded();
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _changePin() async {
@@ -195,12 +222,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 trailing: Text(
-                  '${widget.fileCount} / ${WalletConstants.maxFiles}',
+                  '${widget.fileCount} / $_maxFiles',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: AppTheme.primary,
                   ),
                 ),
+              ),
+              const Divider(height: 1, indent: 56),
+              ListTile(
+                leading: Icon(
+                  _maxFiles >= WalletConstants.upgradedMaxFiles
+                      ? Icons.verified_rounded
+                      : Icons.workspace_premium_rounded,
+                  color: _maxFiles >= WalletConstants.upgradedMaxFiles
+                      ? AppTheme.accent
+                      : const Color(0xFFDC2626),
+                ),
+                title: Text(
+                  _maxFiles >= WalletConstants.upgradedMaxFiles
+                      ? '20 File Uploads Unlocked'
+                      : 'Unlock 20 File Uploads (Free)',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  _maxFiles >= WalletConstants.upgradedMaxFiles
+                      ? 'Subscription verified for @SrimadGita'
+                      : 'Subscribe @SrimadGita & verify with unique code',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: _openUpgradeScreen,
               ),
               const Divider(height: 1, indent: 56),
               ListTile(
@@ -291,13 +342,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 22),
           const Center(
-            child: Text(
-              '${WalletConstants.appName} v1.0.0 • Android & iOS',
-              style: TextStyle(
-                color: Color(0xFF94A3B8),
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
+            child: Column(
+              children: <Widget>[
+                Text(
+                  '${WalletConstants.appName} v1.0.0 • Android & iOS',
+                  style: TextStyle(
+                    color: Color(0xFF94A3B8),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  WalletConstants.developerCredit,
+                  style: TextStyle(
+                    color: Color(0xFF64748B),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

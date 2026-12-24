@@ -16,3 +16,10 @@
 <false/>
 <key>LSSupportsOpeningDocumentsInPlace</key>
 <false/>
+
+<!-- Needed on iOS to launch YouTube links and email apps -->
+<key>LSApplicationQueriesSchemes</key>
+<array>
+    <string>https</string>
+    <string>mailto</string>
+</array>

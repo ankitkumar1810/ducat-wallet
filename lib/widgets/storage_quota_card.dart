@@ -8,17 +8,21 @@ class StorageQuotaCard extends StatelessWidget {
     super.key,
     required this.fileCount,
     required this.totalBytes,
+    this.maxFiles = WalletConstants.maxFiles,
+    this.onUpgradeTap,
   });
 
   final int fileCount;
   final int totalBytes;
+  final int maxFiles;
+  final VoidCallback? onUpgradeTap;
 
   @override
   Widget build(BuildContext context) {
-    final int maxFiles = WalletConstants.maxFiles;
     final double ratio = (fileCount / maxFiles).clamp(0.0, 1.0);
     final int remaining = (maxFiles - fileCount).clamp(0, maxFiles);
     final bool isFull = fileCount >= maxFiles;
+    final bool isUpgraded = maxFiles >= WalletConstants.upgradedMaxFiles;
 
     return Container(
       width: double.infinity,
@@ -160,6 +164,45 @@ class StorageQuotaCard extends StatelessWidget {
               ),
             ),
           ),
+          if (!isUpgraded && onUpgradeTap != null) ...<Widget>[
+            const SizedBox(height: 14),
+            Material(
+              color: const Color.fromRGBO(255, 255, 255, 0.14),
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                onTap: onUpgradeTap,
+                borderRadius: BorderRadius.circular(12),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: Color(0xFFFECACA),
+                        size: 18,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Unlock ${WalletConstants.upgradedMaxFiles} files free — Subscribe @SrimadGita',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        color: Colors.white,
+                        size: 13,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

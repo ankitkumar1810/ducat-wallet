@@ -6,18 +6,21 @@ import '../core/theme.dart';
 import '../models/wallet_document.dart';
 import '../services/document_storage_service.dart';
 import '../services/pin_service.dart';
+import '../services/upgrade_service.dart';
 import '../widgets/document_card.dart';
 import '../widgets/rename_document_dialog.dart';
 import '../widgets/storage_quota_card.dart';
 import 'add_document_sheet.dart';
 import 'document_viewer_screen.dart';
 import 'settings_screen.dart';
+import 'upgrade_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.storageService,
     required this.pinService,
+    required this.upgradeService,
     required this.autoLockEnabled,
     required this.onAutoLockChanged,
     required this.onExternalFlowChanged,
@@ -27,6 +30,7 @@ class HomeScreen extends StatefulWidget {
 
   final DocumentStorageService storageService;
   final PinService pinService;
+  final UpgradeService upgradeService;
   final bool autoLockEnabled;
   final ValueChanged<bool> onAutoLockChanged;
   final ValueChanged<bool> onExternalFlowChanged;
@@ -40,6 +44,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   List<WalletDocument> _documents = <WalletDocument>[];
   DocumentCategory? _selectedFilter;
+  int _maxFiles = WalletConstants.maxFiles;
   bool _loading = true;
 
   static const List<DocumentCategory> _quickCategories = <DocumentCategory>[
@@ -57,13 +62,29 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadDocuments() async {
     final List<WalletDocument> docs = await widget.storageService.loadDocuments();
+    final int maxFiles = await widget.upgradeService.getMaxFiles();
     if (!mounted) {
       return;
     }
     setState(() {
       _documents = docs;
+      _maxFiles = maxFiles;
       _loading = false;
     });
+  }
+
+  void _openUpgradeScreen() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => UpgradeScreen(
+          upgradeService: widget.upgradeService,
+          onExternalFlowChanged: widget.onExternalFlowChanged,
+          onUpgraded: () {
+            _loadDocuments();
+          },
+        ),
+      ),
+    );
   }
 
   int get _totalBytes =>
@@ -85,11 +106,25 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openAddSheet({DocumentCategory? category}) async {
-    if (_documents.length >= WalletConstants.maxFiles) {
-      _showSnack(
-        'Maximum ${WalletConstants.maxFiles} files saved hain. '
-        'Nayi file add karne ke liye pehle koi purani file delete karein.',
-      );
+    if (_documents.length >= _maxFiles) {
+      if (_maxFiles < WalletConstants.upgradedMaxFiles) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Maximum $_maxFiles files saved hain. ${WalletConstants.upgradedMaxFiles} files unlock karein!',
+            ),
+            action: SnackBarAction(
+              label: 'Unlock 20',
+              onPressed: _openUpgradeScreen,
+            ),
+          ),
+        );
+      } else {
+        _showSnack(
+          'Maximum $_maxFiles files saved hain. '
+          'Nayi file add karne ke liye pehle koi purani file delete karein.',
+        );
+      }
       return;
     }
 
@@ -100,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (_) => AddDocumentSheet(
         storageService: widget.storageService,
         currentFileCount: _documents.length,
+        maxFiles: _maxFiles,
         initialCategory: category,
         onExternalPickerChanged: widget.onExternalFlowChanged,
       ),
@@ -226,10 +262,14 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (_) => SettingsScreen(
           pinService: widget.pinService,
           storageService: widget.storageService,
+          upgradeService: widget.upgradeService,
           fileCount: _documents.length,
+          maxFiles: _maxFiles,
           totalBytes: _totalBytes,
           autoLockEnabled: widget.autoLockEnabled,
           onAutoLockChanged: widget.onAutoLockChanged,
+          onExternalFlowChanged: widget.onExternalFlowChanged,
+          onUpgraded: _loadDocuments,
           onAllDocumentsCleared: () {
             _loadDocuments();
             _showSnack('Sabhi documents delete ho gaye.');
@@ -252,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final List<WalletDocument> visibleDocs = _filteredDocuments;
-    final bool isFull = _documents.length >= WalletConstants.maxFiles;
+    final bool isFull = _documents.length >= _maxFiles;
 
     return Scaffold(
       appBar: AppBar(
@@ -296,6 +336,8 @@ class _HomeScreenState extends State<HomeScreen> {
             StorageQuotaCard(
               fileCount: _documents.length,
               totalBytes: _totalBytes,
+              maxFiles: _maxFiles,
+              onUpgradeTap: _openUpgradeScreen,
             ),
             const SizedBox(height: 22),
             const Text(
@@ -381,6 +423,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _EmptyDocumentsView(
                 filtered: _selectedFilter != null,
                 categoryName: _selectedFilter?.label,
+                maxFiles: _maxFiles,
                 onAddTap: () => _openAddSheet(category: _selectedFilter),
                 onClearFilter: () => setState(() => _selectedFilter = null),
               )
@@ -406,7 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
         foregroundColor: Colors.white,
         icon: Icon(isFull ? Icons.block_rounded : Icons.add_rounded),
         label: Text(
-          isFull ? 'Limit Full (10/10)' : 'Add Document',
+          isFull ? 'Limit Full ($_maxFiles/$_maxFiles)' : 'Add Document',
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
@@ -529,12 +572,14 @@ class _EmptyDocumentsView extends StatelessWidget {
   const _EmptyDocumentsView({
     required this.filtered,
     required this.categoryName,
+    required this.maxFiles,
     required this.onAddTap,
     required this.onClearFilter,
   });
 
   final bool filtered;
   final String? categoryName;
+  final int maxFiles;
   final VoidCallback onAddTap;
   final VoidCallback onClearFilter;
 
@@ -576,10 +621,10 @@ class _EmptyDocumentsView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'ID Card, Aadhaar Card, PAN Card ya Driving License ki Image / PDF save karein.\n(Max 10 files • Max 50 MB each)',
+          Text(
+            'ID Card, Aadhaar Card, PAN Card ya Driving License ki Image / PDF save karein.\n(Max $maxFiles files • Max ${WalletConstants.maxFileSizeMb} MB each)',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               color: AppTheme.textSecondary,
               fontSize: 12.5,
               height: 1.45,

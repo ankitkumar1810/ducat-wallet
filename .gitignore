@@ -24,3 +24,7 @@ ios/Flutter/ephemeral/
 *.log
 .DS_Store
 Thumbs.db
+
+# Private owner-only tools (do not commit to GitHub)
+owner_tools/
+release_apk/
