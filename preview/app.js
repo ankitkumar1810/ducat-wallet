@@ -270,7 +270,7 @@
       verifyCurrent: ['Enter Current PIN', 'Apna purana 6-digit PIN enter karein'],
       enterNew: [pinMode === 'change' ? 'Set New 6-Digit PIN' : 'Create Your 6-Digit PIN', 'Student documents protect karne ke liye 6-digit PIN banayein'],
       confirmNew: ['Confirm 6-Digit PIN', 'Same 6-digit PIN dubara enter karein'],
-      unlock: ['Unlock Ducat Wallet', 'Apne saved documents dekhne ke liye PIN dalein'],
+      unlock: ['Unlock My Wallet', 'Apne saved documents dekhne ke liye PIN dalein'],
     };
     const [t, s] = map[pinStep];
     $('pin-title').textContent = t;
@@ -360,7 +360,7 @@
         showToast('6-digit PIN successfully update ho gaya.');
         showScreen('screen-settings');
       } else {
-        showToast('6-digit PIN set! Welcome to Ducat Wallet.');
+        showToast('6-digit PIN set! Welcome to My Wallet.');
         await refreshHome();
         showScreen('screen-home');
       }
@@ -571,7 +571,7 @@
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 40px sans-serif';
-    ctx.fillText(`DUCAT WALLET — ${cat.label.toUpperCase()}`, 76, 105);
+    ctx.fillText(`MY WALLET — ${cat.label.toUpperCase()}`, 76, 105);
 
     ctx.fillStyle = '#E2E8F0';
     ctx.fillRect(76, 196, 190, 230);
@@ -598,7 +598,7 @@
   function generateSamplePdfBlob(title) {
     // Minimal valid 1-page PDF document with text
     const safeTitle = title.replace(/[()\\]/g, '');
-    const stream = `BT /F1 20 Tf 60 720 Td (Ducat Wallet - Sample PDF) Tj 0 -36 Td /F1 14 Tf (${safeTitle}) Tj 0 -28 Td (Stored 100% locally inside the app.) Tj 0 -24 Td (Max 10 files | Max 50 MB per file.) Tj ET`;
+    const stream = `BT /F1 20 Tf 60 720 Td (My Wallet - Sample PDF) Tj 0 -36 Td /F1 14 Tf (${safeTitle}) Tj 0 -28 Td (Stored 100% locally inside the app.) Tj 0 -24 Td (Max 10 files | Max 50 MB per file.) Tj ET`;
     const parts = [
       '%PDF-1.4\n',
       '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
@@ -721,7 +721,7 @@
 
     $('pin-forgot-btn').onclick = async () => {
       const ok = await showDialog({
-        title: 'Reset Ducat Wallet?',
+        title: 'Reset My Wallet?',
         message: 'Ye app 100% offline hai. Reset karne par sabhi saved documents aur purana PIN delete ho jayenge aur aap naya 6-digit PIN bana payenge.',
         confirmText: 'Reset & Delete',
         danger: true,

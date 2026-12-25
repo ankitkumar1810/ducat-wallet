@@ -7,7 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../core/constants.dart';
 
 /// Manages the 100% offline, per-device Request ID and unique unlock code
-/// verification for upgrading Ducat Wallet from 10 to 20 file uploads.
+/// verification for upgrading My Wallet from 10 to 20 file uploads.
 class UpgradeService {
   UpgradeService({FlutterSecureStorage? storage})
       : _storage = storage ??

@@ -275,7 +275,7 @@ class _PinScreenState extends State<PinScreen>
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('Reset Ducat Wallet?'),
+        title: const Text('Reset My Wallet?'),
         content: const Text(
           'Ye app 100% offline hai, isliye bhula hua PIN server se recover nahi ho sakta.\n\n'
           'Wallet reset karne par aapke sabhi saved documents aur purana PIN delete ho jayenge, '

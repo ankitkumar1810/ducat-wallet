@@ -345,7 +345,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               children: <Widget>[
                 Text(
-                  '${WalletConstants.appName} v1.0.0 • Android & iOS',
+                  '${WalletConstants.appName} v${WalletConstants.appVersion} • Android & iOS',
                   style: TextStyle(
                     color: Color(0xFF94A3B8),
                     fontSize: 12,

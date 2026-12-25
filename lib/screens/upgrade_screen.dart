@@ -59,7 +59,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   String _buildEmailBody() {
     return 'Namaste,\n\n'
         'I have subscribed to the @SrimadGita YouTube channel.\n'
-        'Please send my unique unlock code for 20 file uploads in Ducat Wallet.\n\n'
+        'Please send my unique unlock code for 20 file uploads in My Wallet.\n\n'
         'My Request ID: $_requestId';
   }
 
@@ -91,7 +91,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
 
   Future<void> _openVerificationEmail() async {
     final String subject = Uri.encodeComponent(
-      'Ducat Wallet 20-File Upgrade - $_requestId',
+      'My Wallet 20-File Upgrade - $_requestId',
     );
     final String body = Uri.encodeComponent(_buildEmailBody());
     final Uri mailUri = Uri.parse(
@@ -118,7 +118,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
 
   Future<void> _copyEmailDetails() async {
     final String text = 'To: ${WalletConstants.verificationEmail}\n'
-        'Subject: Ducat Wallet 20-File Upgrade - $_requestId\n\n'
+        'Subject: My Wallet 20-File Upgrade - $_requestId\n\n'
         '${_buildEmailBody()}';
     await Clipboard.setData(ClipboardData(text: text));
     _showSnack('Email app nahi mila. Email aur Request ID copy kar diye gaye hain.');
@@ -498,7 +498,7 @@ class _UnlockedDetailsCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Aap ab apne Ducat Wallet mein total ${WalletConstants.upgradedMaxFiles} images ya PDF files offline save kar sakte hain.',
+            'Aap ab apne My Wallet mein total ${WalletConstants.upgradedMaxFiles} images ya PDF files offline save kar sakte hain.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppTheme.textSecondary,

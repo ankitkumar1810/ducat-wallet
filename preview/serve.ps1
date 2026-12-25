@@ -3,7 +3,7 @@ $root = "C:\Users\hpank\.gemini\antigravity\scratch\ducat_wallet\preview"
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$port/")
 $listener.Start()
-Write-Output "Ducat Wallet preview running at http://localhost:$port/"
+Write-Output "My Wallet preview running at http://localhost:$port/"
 
 $mimeTypes = @{
     ".html" = "text/html; charset=utf-8"

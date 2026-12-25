@@ -1,7 +1,8 @@
 class WalletConstants {
   WalletConstants._();
 
-  static const String appName = 'Ducat Wallet';
+  static const String appName = 'My Wallet';
+  static const String appVersion = '1.2.0';
   static const String appTagline = 'Student Document Vault';
   static const String developerCredit = 'Developed by Ankit';
 

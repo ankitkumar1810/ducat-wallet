@@ -1,6 +1,6 @@
-# Ducat Wallet (Flutter — Android & iOS)
+# My Wallet (Flutter — Android & iOS)
 
-**Ducat Wallet** ek 100% free, offline aur secure student document wallet app hai jo **Android aur iPhone (iOS)** dono par chalti hai.
+**My Wallet** ek 100% free, offline aur secure student document wallet app hai jo **Android aur iPhone (iOS)** dono par chalti hai.
 
 ## Features
 - **6-Digit PIN Login & Lock**

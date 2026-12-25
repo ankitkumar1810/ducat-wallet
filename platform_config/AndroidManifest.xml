@@ -29,7 +29,7 @@
     </queries>
 
     <application
-        android:label="Ducat Wallet"
+        android:label="My Wallet"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

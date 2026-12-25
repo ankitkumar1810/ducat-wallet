@@ -1,4 +1,4 @@
-name: Build Ducat Wallet APK
+name: Build My Wallet APK
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
           flutter create --platforms=android --org com.ducat.wallet --project-name ducat_wallet .
           rm -f test/widget_test.dart
 
-      - name: Apply Ducat Wallet AndroidManifest.xml
+      - name: Apply My Wallet AndroidManifest.xml
         run: cp platform_config/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
 
       - name: Set Android minSdk to 23
@@ -43,6 +43,109 @@ jobs:
             sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' android/app/build.gradle
           fi
 
+      - name: Configure permanent release signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Missing Android signing secrets! Set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD so APKs can update in-place."
+            exit 1
+          fi
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/upload-keystore.jks
+          CLEAN_STORE_PW=$(printf '%s' "$ANDROID_KEYSTORE_PASSWORD" | tr -d '\r\n')
+          CLEAN_KEY_PW=$(printf '%s' "$ANDROID_KEY_PASSWORD" | tr -d '\r\n')
+          CLEAN_ALIAS=$(printf '%s' "$ANDROID_KEY_ALIAS" | tr -d '\r\n')
+          DETECTED_ALIAS=$(keytool -list -keystore android/app/upload-keystore.jks -storepass "$CLEAN_STORE_PW" 2>/dev/null | awk -F, '/PrivateKeyEntry/ {print $1; exit}' || true)
+          echo "Configured alias: $CLEAN_ALIAS | Detected keystore alias: $DETECTED_ALIAS"
+          if [ -n "$DETECTED_ALIAS" ] && [ "$DETECTED_ALIAS" != "$CLEAN_ALIAS" ]; then
+            echo "Using detected PKCS12 alias: $DETECTED_ALIAS"
+            CLEAN_ALIAS="$DETECTED_ALIAS"
+          fi
+          cat > android/key.properties <<EOF
+          storePassword=$CLEAN_STORE_PW
+          keyPassword=$CLEAN_KEY_PW
+          keyAlias=$CLEAN_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+
+          if kts.exists():
+              txt = kts.read_text()
+              imports = "import java.util.Properties\nimport java.io.FileInputStream\n\n"
+              if "java.util.Properties" not in txt:
+                  txt = imports + txt
+              props_block = '''
+          val keystoreProperties = Properties()
+          val keystorePropertiesFile = rootProject.file("key.properties")
+          if (keystorePropertiesFile.exists()) {
+              FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+          }
+          '''
+              txt = txt.replace("android {", props_block + "\nandroid {", 1)
+              signing_block = '''    signingConfigs {
+                  create("release") {
+                      keyAlias = keystoreProperties.getProperty("keyAlias")
+                      keyPassword = keystoreProperties.getProperty("keyPassword")
+                      storeFile = file(keystoreProperties.getProperty("storeFile"))
+                      storePassword = keystoreProperties.getProperty("storePassword")
+                  }
+              }
+
+          '''
+              if "signingConfigs {" not in txt:
+                  txt = txt.replace("    buildTypes {", signing_block + "    buildTypes {", 1)
+              txt = txt.replace(
+                  'signingConfig = signingConfigs.getByName("debug")',
+                  'signingConfig = signingConfigs.getByName("release")',
+              )
+              kts.write_text(txt)
+              print("Patched android/app/build.gradle.kts with release signingConfig")
+          elif groovy.exists():
+              txt = groovy.read_text()
+              props_block = '''
+          def keystoreProperties = new Properties()
+          def keystorePropertiesFile = rootProject.file('key.properties')
+          if (keystorePropertiesFile.exists()) {
+              keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+          }
+          '''
+              txt = txt.replace("android {", props_block + "\nandroid {", 1)
+              signing_block = '''    signingConfigs {
+                  release {
+                      keyAlias keystoreProperties['keyAlias']
+                      keyPassword keystoreProperties['keyPassword']
+                      storeFile file(keystoreProperties['storeFile'])
+                      storePassword keystoreProperties['storePassword']
+                  }
+              }
+
+          '''
+              if "signingConfigs {" not in txt:
+                  txt = txt.replace("    buildTypes {", signing_block + "    buildTypes {", 1)
+              txt = txt.replace(
+                  'signingConfig signingConfigs.debug',
+                  'signingConfig signingConfigs.release',
+              )
+              txt = txt.replace(
+                  'signingConfig = signingConfigs.getByName("debug")',
+                  'signingConfig = signingConfigs.getByName("release")',
+              )
+              groovy.write_text(txt)
+              print("Patched android/app/build.gradle with release signingConfig")
+          else:
+              raise SystemExit("No build.gradle(.kts) found!")
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -51,6 +154,14 @@ jobs:
 
       - name: Build Release APK
         run: flutter build apk --release
+
+      - name: Verify APK signing certificate
+        run: |
+          keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk || true
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

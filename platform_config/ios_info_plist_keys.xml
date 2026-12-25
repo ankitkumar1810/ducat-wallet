@@ -3,13 +3,13 @@
   after running flutter create.
 -->
 <key>CFBundleDisplayName</key>
-<string>Ducat Wallet</string>
+<string>My Wallet</string>
 
 <key>NSCameraUsageDescription</key>
-<string>Ducat Wallet needs camera access so you can capture your Student ID, Aadhaar, PAN, or Driving License.</string>
+<string>My Wallet needs camera access so you can capture your Student ID, Aadhaar, PAN, or Driving License.</string>
 
 <key>NSPhotoLibraryUsageDescription</key>
-<string>Ducat Wallet needs photo library access so you can save existing document images inside the app.</string>
+<string>My Wallet needs photo library access so you can save existing document images inside the app.</string>
 
 <!-- Keep iOS Files app from browsing private wallet documents -->
 <key>UIFileSharingEnabled</key>
